@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craft AI - HR Knowledge Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #a78bfa;
+            --primary-dark: #5b21b6;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --warning: #f59e0b;
+            --bg-dark: #09090b;
+            --bg-card: #18181b;
+            --bg-elevated: #27272a;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border: #3f3f46;
+            --hr-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #06b6d4 100%);
+            --glow-primary: rgba(124, 58, 237, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 30% 0%, rgba(124, 58, 237, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 100%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+        }
+
+        .header {
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.1) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--hr-gradient);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px var(--glow-primary);
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--hr-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .badge.live {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .badge.live::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: var(--hr-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 320px 1fr 350px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1400px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.05) 0%, transparent 100%);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Knowledge Base Navigation */
+        .kb-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .kb-category {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .kb-category:hover {
+            transform: translateX(5px);
+            border-color: var(--border);
+        }
+
+        .kb-category.active {
+            border-color: var(--primary);
+            background: rgba(124, 58, 237, 0.1);
+            box-shadow: 0 0 25px var(--glow-primary);
+        }
+
+        .kb-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .kb-info { flex: 1; }
+        .kb-name { font-weight: 600; font-size: 0.9rem; }
+        .kb-count { font-size: 0.75rem; color: var(--text-muted); }
+
+        .kb-badge {
+            font-size: 0.65rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            background: var(--bg-dark);
+            color: var(--text-muted);
+        }
+
+        .kb-badge.new {
+            background: rgba(236, 72, 153, 0.2);
+            color: var(--secondary);
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--glow-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--hr-gradient);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px var(--glow-primary);
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 580px;
+        }
+
+        .chat-header-bar {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .quick-topic {
+            padding: 0.6rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-topic:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 0.75rem;
+            max-width: 88%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--hr-gradient);
+        }
+
+        .message.user .message-avatar {
+            background: var(--bg-elevated);
+        }
+
+        .message-content {
+            background: var(--bg-elevated);
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .message.user .message-content {
+            background: var(--primary);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.assistant .message-content {
+            border: 1px solid var(--border);
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .message-source {
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .source-tag {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--hr-gradient);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px var(--glow-primary);
+        }
+
+        /* Sidebar - Employee Profile */
+        .employee-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .employee-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--hr-gradient);
+            border-radius: 20px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .employee-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .employee-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .employee-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Onboarding Progress */
+        .onboarding-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .onboarding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .onboarding-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .onboarding-progress {
+            font-size: 0.85rem;
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--bg-dark);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--hr-gradient);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .onboarding-tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        .task-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .task-check.complete {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .task-check.pending {
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+        }
+
+        .task-name { flex: 1; }
+        .task-name.complete { color: var(--text-muted); text-decoration: line-through; }
+
+        /* Quick Links */
+        .quick-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .quick-link {
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .quick-link:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .quick-link-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-link-name {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 1rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon { font-size: 1.5rem; }
+        .toast-title { font-size: 0.9rem; font-weight: 600; }
+        .toast-message { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">👥</div>
+                <div>
+                    <div class="logo-text">Craft AI</div>
+                    <div class="logo-subtitle">HR Knowledge Assistant</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">Demo Live</span>
+                <span class="badge">RAG-Powered</span>
+                <span class="badge">Policy Search</span>
+                <span class="badge">Onboarding Automation</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>👥 HR Knowledge Assistant</h1>
+            <p>RAG-powered HR chatbot for instant policy answers and employee onboarding</p>
+        </div>
+
+        <div class="workspace">
+            <!-- Knowledge Base Sidebar -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📚 Knowledge Base</h3>
+                    <span style="font-size: 0.75rem; color: var(--success);">● 12 docs indexed</span>
+                </div>
+                <div class="card-body">
+                    <div class="search-section">
+                        <div class="search-box">
+                            <input type="text" class="search-input" placeholder="Search policies..." id="kbSearch">
+                            <button class="search-btn">🔍</button>
+                        </div>
+                    </div>
+
+                    <div class="kb-categories" id="kbCategories"></div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">💬 HR Assistant</h3>
+                    <span style="font-size: 0.75rem; color: var(--success);">● Online 24/7</span>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-header-bar">
+                        <span class="quick-topic" onclick="askTopic('How do I request PTO?')">🏖️ PTO Request</span>
+                        <span class="quick-topic" onclick="askTopic('What are the health insurance options?')">🏥 Health Insurance</span>
+                        <span class="quick-topic" onclick="askTopic('How does expense reimbursement work?')">💳 Expenses</span>
+                        <span class="quick-topic" onclick="askTopic('What is the remote work policy?')">🏠 Remote Work</span>
+                        <span class="quick-topic" onclick="askTopic('How do I set up payroll?')">💰 Payroll</span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <div class="chat-input-wrapper">
+                            <textarea class="chat-input" id="chatInput" placeholder="Ask any HR question..." rows="1" onkeypress="handleKeyPress(event)"></textarea>
+                            <button class="send-btn" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Sidebar -->
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">👤 Employee Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="employee-card">
+                            <div class="employee-avatar">👤</div>
+                            <div class="employee-name">New Employee</div>
+                            <div class="employee-role">Software Engineer</div>
+                            <div class="employee-badge">Week 1 of Onboarding</div>
+                        </div>
+
+                        <div class="onboarding-section">
+                            <div class="onboarding-header">
+                                <span class="onboarding-title">📋 Onboarding Progress</span>
+                                <span class="onboarding-progress">65%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 65%;"></div>
+                            </div>
+                            <div class="onboarding-tasks">
+                                <div class="task-item">
+                                    <div class="task-check complete">✓</div>
+                                    <span class="task-name complete">Complete I-9 form</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check complete">✓</div>
+                                    <span class="task-name complete">Set up direct deposit</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check complete">✓</div>
+                                    <span class="task-name complete">Review employee handbook</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check pending"></div>
+                                    <span class="task-name">Enroll in benefits</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check pending"></div>
+                                    <span class="task-name">Complete security training</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🔗 Quick Links</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-links">
+                            <div class="quick-link" onclick="openLink('timeoff')">
+                                <div class="quick-link-icon">🗓️</div>
+                                <div class="quick-link-name">Request Time Off</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('expenses')">
+                                <div class="quick-link-icon">🧾</div>
+                                <div class="quick-link-name">Submit Expense</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('benefits')">
+                                <div class="quick-link-icon">❤️</div>
+                                <div class="quick-link-name">View Benefits</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('payslips')">
+                                <div class="quick-link-icon">💵</div>
+                                <div class="quick-link-name">Pay Stubs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success!</div>
+            <div class="toast-message" id="toastMessage">Action completed</div>
+        </div>
+    </div>
+
+    <script>
+        // Knowledge base categories
+        const kbCategories = [
+            { id: 1, name: 'Employee Handbook', icon: '📘', count: 1, docs: 156, badge: null },
+            { id: 2, name: 'Leave & Time Off', icon: '🏖️', count: 3, docs: 42, badge: null },
+            { id: 3, name: 'Benefits & Insurance', icon: '❤️', count: 4, docs: 89, badge: 'new' },
+            { id: 4, name: 'Payroll & Compensation', icon: '💰', count: 2, docs: 34, badge: null },
+            { id: 5, name: 'Remote Work Policy', icon: '🏠', count: 1, docs: 18, badge: 'new' },
+            { id: 6, name: 'Expense Policy', icon: '🧾', count: 1, docs: 23, badge: null }
+        ];
+
+        // Sample HR responses
+        const hrResponses = {
+            'pto': {
+                answer: "To request PTO (Paid Time Off), follow these steps:\n\n1. **Log into the HR portal** at hr.company.com\n2. Navigate to **Time Off → Request Leave**\n3. Select your leave type (Vacation, Sick, Personal)\n4. Choose your dates and submit\n\nPTO requests require **72 hours advance notice** for planned leave. Your manager will be notified automatically and typically responds within 24 hours.",
+                source: "Employee Handbook, Section 5.2 - Leave Policy",
+                page: 45,
+                confidence: 98.5
+            },
+            'insurance': {
+                answer: "We offer three health insurance plans:\n\n**1. Basic Plan** - $150/month\n• $1,500 deductible\n• 80/20 coverage after deductible\n\n**2. Standard Plan** - $280/month\n• $750 deductible\n• 90/10 coverage after deductible\n\n**3. Premium Plan** - $420/month\n• $250 deductible\n• 100% coverage after deductible\n\nOpen enrollment is November 1-15. You can make changes during qualifying life events.",
+                source: "Benefits Guide 2025, Chapter 3",
+                page: 28,
+                confidence: 97.2
+            },
+            'expense': {
+                answer: "Expense reimbursement process:\n\n1. **Submit within 30 days** of the expense\n2. Upload receipt via the expense portal\n3. Select appropriate category\n4. Manager approval required for amounts > $100\n\n**Pre-approved categories:**\n• Travel (flights, hotels, ground transport)\n• Meals during travel ($75/day max)\n• Office supplies\n• Professional development\n\nReimbursements are processed bi-weekly and appear on your next paycheck.",
+                source: "Expense Policy Document, v2.3",
+                page: 12,
+                confidence: 96.8
+            },
+            'remote': {
+                answer: "Our Remote Work Policy allows:\n\n**Hybrid employees:**\n• 3 days remote, 2 days in-office\n• Core hours: 10 AM - 3 PM local time\n• Must be available on Slack during work hours\n\n**Fully remote employees:**\n• Approved on case-by-case basis\n• Quarterly in-person meetups required\n• Home office stipend: $500/year\n\nTo request remote work arrangement change, submit a request through your manager with 2 weeks notice.",
+                source: "Remote Work Policy 2025",
+                page: 5,
+                confidence: 99.1
+            },
+            'payroll': {
+                answer: "Payroll setup for new employees:\n\n1. **Direct Deposit** - Required within first week\n   • Submit voided check or bank letter\n   • Form available in HR portal\n\n2. **Pay Schedule**\n   • Bi-weekly on Fridays\n   • First paycheck may be paper check\n\n3. **Tax Forms**\n   • W-4 completed during onboarding\n   • State tax forms if applicable\n\nPay stubs available in the HR portal 2 days before payday.",
+                source: "New Hire Guide, Section 4",
+                page: 18,
+                confidence: 97.8
+            },
+            'default': {
+                answer: "I found relevant information in your HR knowledge base. Based on our policies and employee handbook, I can help you with this question.\n\nWould you like me to:\n• Provide more specific details?\n• Direct you to the relevant policy document?\n• Connect you with your HR representative?",
+                source: "Multiple HR Documents",
+                page: null,
+                confidence: 85.0
+            }
+        };
+
+        let selectedCategory = null;
+
+        function init() {
+            renderKBCategories();
+            addWelcomeMessage();
+        }
+
+        function renderKBCategories() {
+            const container = document.getElementById('kbCategories');
+            container.innerHTML = kbCategories.map(cat => `
+                <div class="kb-category ${cat.id === 1 ? 'active' : ''}" onclick="selectCategory(${cat.id})" id="cat-${cat.id}">
+                    <div class="kb-icon">${cat.icon}</div>
+                    <div class="kb-info">
+                        <div class="kb-name">${cat.name}</div>
+                        <div class="kb-count">${cat.docs} pages indexed</div>
+                    </div>
+                    ${cat.badge ? `<span class="kb-badge ${cat.badge}">${cat.badge}</span>` : ''}
+                </div>
+            `).join('');
+            selectedCategory = kbCategories[0];
+        }
+
+        function selectCategory(id) {
+            document.querySelectorAll('.kb-category').forEach(c => c.classList.remove('active'));
+            document.getElementById(`cat-${id}`).classList.add('active');
+            selectedCategory = kbCategories.find(c => c.id === id);
+            showToast('Category Selected', `Browsing: ${selectedCategory.name}`);
+        }
+
+        function addWelcomeMessage() {
+            const messages = document.getElementById('chatMessages');
+            messages.innerHTML = `
+                <div class="message assistant">
+                    <div class="message-avatar">👥</div>
+                    <div class="message-content">
+                        <div>Welcome to the <strong>HR Knowledge Assistant</strong>! 👋</div>
+                        <div style="margin-top: 0.75rem;">I'm powered by <strong>Craft AI</strong> and can instantly answer questions about:</div>
+                        <div style="margin-top: 0.5rem; padding-left: 1rem;">
+                            • Company policies & procedures<br>
+                            • Benefits & health insurance<br>
+                            • Time off requests & leave policies<br>
+                            • Payroll & compensation<br>
+                            • Onboarding tasks & checklists
+                        </div>
+                        <div style="margin-top: 0.75rem;">How can I help you today?</div>
+                        <div class="message-source">
+                            <span class="source-tag">RAG</span>
+                            12 HR documents indexed · 380+ pages · Always up-to-date
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addUserMessage(text);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                generateHRResponse(text);
+            }, 1200 + Math.random() * 800);
+        }
+
+        function askTopic(question) {
+            const input = document.getElementById('chatInput');
+            input.value = question;
+            sendMessage();
+        }
+
+        function addUserMessage(text) {
+            const messages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">👤</div>
+                <div class="message-content">${text}</div>
+            `;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messages = document.getElementById('chatMessages');
+            const indicator = document.createElement('div');
+            indicator.className = 'message assistant';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = `
+                <div class="message-avatar">👥</div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messages.appendChild(indicator);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function generateHRResponse(userText) {
+            const messages = document.getElementById('chatMessages');
+            const lowerText = userText.toLowerCase();
+            
+            let responseKey = 'default';
+            if (lowerText.includes('pto') || lowerText.includes('time off') || lowerText.includes('vacation') || lowerText.includes('leave')) {
+                responseKey = 'pto';
+            } else if (lowerText.includes('insurance') || lowerText.includes('health') || lowerText.includes('benefits') || lowerText.includes('medical')) {
+                responseKey = 'insurance';
+            } else if (lowerText.includes('expense') || lowerText.includes('reimburs')) {
+                responseKey = 'expense';
+            } else if (lowerText.includes('remote') || lowerText.includes('work from home') || lowerText.includes('hybrid')) {
+                responseKey = 'remote';
+            } else if (lowerText.includes('payroll') || lowerText.includes('pay') || lowerText.includes('salary') || lowerText.includes('direct deposit')) {
+                responseKey = 'payroll';
+            }
+
+            const response = hrResponses[responseKey];
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">👥</div>
+                <div class="message-content">
+                    <div style="white-space: pre-line;">${response.answer}</div>
+                    <div class="message-source">
+                        <span class="source-tag">RAG</span>
+                        Source: ${response.source}${response.page ? ` · Page ${response.page}` : ''} · Confidence: ${response.confidence}%
+                    </div>
+                    <div class="message-actions">
+                        <button class="action-btn" onclick="viewSource()">📄 View Full Document</button>
+                        <button class="action-btn" onclick="contactHR()">👤 Contact HR Team</button>
+                        <button class="action-btn" onclick="feedback(true)">👍 Helpful</button>
+                        <button class="action-btn" onclick="feedback(false)">👎 Not Helpful</button>
+                    </div>
+                </div>
+            `;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function viewSource() {
+            showToast('Opening Document', 'Loading policy document...');
+        }
+
+        function contactHR() {
+            showToast('HR Contact', 'Connecting you to HR representative...');
+        }
+
+        function feedback(helpful) {
+            showToast('Feedback Recorded', helpful ? 'Thanks! Glad I could help.' : 'Sorry! I\'ll improve. HR notified.');
+        }
+
+        function openLink(type) {
+            const labels = {
+                'timeoff': 'Time Off Portal',
+                'expenses': 'Expense Submission',
+                'benefits': 'Benefits Dashboard',
+                'payslips': 'Pay Stubs'
+            };
+            showToast('Opening...', `Redirecting to ${labels[type]}`);
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
